@@ -26,7 +26,6 @@
 #include <oatpp/async/Executor.hpp>
 
 #include "../../virtualization/VirtualizedFile.hpp"
-#include "../../virtualization/PostgresBufferedFile.hpp"
 #include "EvictionJob.hpp"
 
 class DataController final : public oatpp::web::server::api::ApiController {
@@ -51,7 +50,7 @@ public:
     ENDPOINT("HEAD", "/data/{fileName}", headData,
              REQUEST(std::shared_ptr<IncomingRequest>, request),
              PATH(String, fileName)){
-        std::cout << "here " << *fileName << " ef" <<  std::endl;
+        std::cout << "here " << *fileName <<  std::endl;
 	const std::string_view fileNameView(*fileName);
         std::string tableName(fileNameView.begin(), fileNameView.size() - 8);
 	if (tableName.ends_with(".wal")) return createResponse(Status::CODE_404, "NO WAL");
