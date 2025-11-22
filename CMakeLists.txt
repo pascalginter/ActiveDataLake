@@ -52,6 +52,7 @@ target_link_libraries(ActiveDataLake PRIVATE
         parquet
         croaring
         libaws-cpp-sdk-core
+	libaws-crt-cpp
         libaws-cpp-sdk-s3-crt
         libaws-cpp-sdk-s3
         pqxx

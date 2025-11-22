@@ -51,11 +51,10 @@ public:
     ENDPOINT("HEAD", "/data/{fileName}", headData,
              REQUEST(std::shared_ptr<IncomingRequest>, request),
              PATH(String, fileName)){
-        const std::string_view fileNameView(*fileName);
-        if (!fileNameView.ends_with(".parquet")){
-            return createResponse(Status::CODE_501, "File format is not supported");
-        }
-        std::string tableName(fileNameView.begin(), fileName->size() - 8);
+        std::cout << "here " << *fileName << " ef" <<  std::endl;
+	const std::string_view fileNameView(*fileName);
+        std::string tableName(fileNameView.begin(), fileNameView.size() - 8);
+	if (tableName.ends_with(".wal")) return createResponse(Status::CODE_404, "NO WAL");
         if (tableFiles.find(tableName) == tableFiles.end()){
             tableFiles[tableName] = VirtualizedFile::createFileAbstraction(tableName);
         }
@@ -71,17 +70,15 @@ public:
     ENDPOINT("GET", "/data/{fileName}", getData,
              REQUEST(std::shared_ptr<IncomingRequest>, request),
              PATH(String, fileName)){
-        const std::string_view fileNameView(*fileName);
-        if (!fileNameView.ends_with(".parquet")){
-            return createResponse(Status::CODE_501, "File format is not supported");
-        }
-        const std::string tableName(fileNameView.begin(), fileName->size() - 8);
+	std::cout << "trying get" << std::endl;
+	const std::string_view fileNameView(*fileName);
+        const std::string tableName(fileNameView.begin(), fileNameView.size() - 8);
         if (!tableFiles.contains(tableName)){
             tableFiles[tableName] = VirtualizedFile::createFileAbstraction(tableName);
         }
-
         const auto range = S3InterfaceUtils::extractRange(request, tableFiles[tableName]->size());
-        std::cout << "getting data range " << range.begin << " " << range.end << " of " << tableFiles[tableName]->size() << std::endl;
+        if (range.begin == 0 && range.end == 0) return createResponse(Status::CODE_200, "");
+	std::cout << "getting data range " << range.begin << " " << range.end << " of " << tableFiles[tableName]->size() << std::endl;
         auto response = createResponse(Status::CODE_200, tableFiles[tableName]->getRange(range));
         S3InterfaceUtils::putByteSizeHeader(response, tableFiles[tableName]->size());
         return response;
@@ -91,7 +88,8 @@ public:
             REQUEST(std::shared_ptr<IncomingRequest>, request),
             PATH(String, tableName),
             PATH(String, fileName)) {
-        std::string pathFileName = *tableName + "/" + *fileName;
+        std::cout << "here2" << std::endl;
+	std::string pathFileName = *tableName + "/" + *fileName;
         if (tableFiles.find(pathFileName) == tableFiles.end()){
             tableFiles[pathFileName] = VirtualizedFile::createFileAbstraction(pathFileName);
         }
@@ -108,7 +106,8 @@ public:
              REQUEST(std::shared_ptr<IncomingRequest>, request),
              PATH(String, tableName),
              PATH(String, fileName)){
-        std::string pathFileName = *tableName + "/" + *fileName;
+        std::cout << "trying get 2" << std::endl;
+	std::string pathFileName = *tableName + "/" + *fileName;
         if (!tableFiles.contains(pathFileName)){
             tableFiles[tableName] = VirtualizedFile::createFileAbstraction(pathFileName);
         }

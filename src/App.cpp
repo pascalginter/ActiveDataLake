@@ -1,5 +1,5 @@
 #include "AppComponent.hpp"
-
+#include <aws/crt/Api.h>
 #include "controller/Iceberg/DataController.hpp"
 #include "controller/Iceberg/MetadataController.hpp"
 #include "controller/Iceberg/IcebergCatalogController.hpp"
@@ -44,7 +44,6 @@ int main(int argc, const char * argv[]) {
     Aws::SDKOptions options;
     options.httpOptions.installSigPipeHandler = true;
     Aws::InitAPI(options);
-
     btrblocks::SchemePool::refresh();
 
     oatpp::Environment::init();

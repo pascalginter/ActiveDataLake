@@ -14,7 +14,7 @@ class MemoryMappedFile{
 public:
     size_t size;
     explicit MemoryMappedFile(const char* fileName){
-
+	std::cout << "Opening local file " << *fileName << std::endl;
         file = open(fileName, O_RDONLY);
         if (file < 0){
             std::cout << "file < 0" << std::endl;

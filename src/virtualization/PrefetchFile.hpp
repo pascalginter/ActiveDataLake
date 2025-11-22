@@ -41,8 +41,8 @@ class PrefetchFile final : public VirtualizedFile {
         });
     }
 public:
-    explicit PrefetchFile(const std::string& p) : key(p + ".parquet"){
-        std::cout << "created prefetch file" << std::endl;
+    explicit PrefetchFile(const std::string p) : key(p){
+        std::cout << "created prefetch file" << p << std::endl;
         Aws::S3Crt::Model::HeadObjectRequest request;
         request.SetBucket(bucket);
         request.SetKey(key);
@@ -60,7 +60,7 @@ public:
         return size_;
     }
 
-    std::shared_ptr<oatpp::data::stream::ReadCallback> getRange(S3InterfaceUtils::ByteRange byteRange) override {
+    std::shared_ptr<std::string> getRange(S3InterfaceUtils::ByteRange byteRange) override {
         size_t begin = byteRange.begin / increment, end = (byteRange.end + increment - 1) / increment;
         for (size_t i=begin; i!=end; i++) {
             while (!outstandingRequests[i].load()) {

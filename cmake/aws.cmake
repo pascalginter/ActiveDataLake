@@ -10,7 +10,7 @@ ExternalProject_Add(
         libawscpp-download
         PREFIX "vendor/libawscpp-download"
         GIT_REPOSITORY "https://github.com/aws/aws-sdk-cpp.git"
-        GIT_TAG "1.11.414"
+        GIT_TAG "1.11.613"
         TIMEOUT 10
         LIST_SEPARATOR "|"
         CMAKE_ARGS
@@ -21,7 +21,6 @@ ExternalProject_Add(
         -DCMAKE_CXX_FLAGS=${CMAKE_CXX_FLAGS} -Wno-error=deprecated-declarations
         -DCMAKE_BUILD_TYPE:STRING=${CMAKE_BUILD_TYPE}
         -DENABLE_TESTING=OFF # Test are broken with gcc-11, gcc-10 leads to errors about missing atomic operations. Gave up and disabled tests.
-        -DBUILD_ONLY=s3|s3-crt|transfer
         UPDATE_COMMAND ""
         TEST_COMMAND ""
 )
@@ -65,3 +64,13 @@ add_library(libaws-cpp-sdk-transfer SHARED IMPORTED)
 set_property(TARGET libaws-cpp-sdk-transfer PROPERTY IMPORTED_LOCATION ${AWS_LIBRARY_PATH})
 set_property(TARGET libaws-cpp-sdk-transfer APPEND PROPERTY INTERFACE_INCLUDE_DIRECTORIES ${AWS_INCLUDE_DIR})
 add_dependencies(libaws-cpp-sdk-transfer libawscpp-download)
+
+# Prepare libaws-crt-cpp
+ExternalProject_Get_Property(libawscpp-download install_dir)
+set(AWS_INCLUDE_DIR ${install_dir}/include)
+set(AWS_LIBRARY_PATH ${install_dir}/lib/libaws-crt-cpp.so)
+file(MAKE_DIRECTORY ${AWS_INCLUDE_DIR})
+add_library(libaws-crt-cpp SHARED IMPORTED)
+set_property(TARGET libaws-crt-cpp PROPERTY IMPORTED_LOCATION ${AWS_LIBRARY_PATH})
+set_property(TARGET libaws-crt-cpp APPEND PROPERTY INTERFACE_INCLUDE_DIRECTORIES ${AWS_INCLUDE_DIR})
+add_dependencies(libaws-crt-cpp libawscpp-download)
